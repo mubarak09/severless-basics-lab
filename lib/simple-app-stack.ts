@@ -3,9 +3,8 @@ import * as lambdanode from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as custom from "aws-cdk-lib/custom-resources";
-import { generateBatch } from "../shared/util";
 import {movies} from "../seed/movies";
-
+import { generateBatch } from "../shared/util";
 import { Construct } from 'constructs';
 
 export class SimpleAppStack extends cdk.Stack {
