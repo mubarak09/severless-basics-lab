@@ -26,6 +26,7 @@ export const handler: Handler = async (event, context) => {
         Key: { id: movieId },
       })
     );
+    console.log('GetCommand output: ', commandOutput);
     if (!commandOutput.Item) {
       return {
         statusCode: 404,
