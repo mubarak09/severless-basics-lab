@@ -4,8 +4,9 @@ import {
   DynamoDBDocumentClient,
   QueryCommand,
   QueryCommandInput,
+  GetCommand,
 } from "@aws-sdk/lib-dynamodb";
-import { MovieCast, GetMovieCastMembersResponse } from "../shared/types";
+import { MovieCast, GetMovieCastMembersResponse, MovieDetails } from "../shared/types";
 
 
 const ddbDocClient = createDocumentClient();
@@ -71,6 +72,28 @@ export const handler: Handler = async (event, context) => {
     let response : GetMovieCastMembersResponse = {
         cast: (commandOutput.Items as MovieCast[]),
     };
+    // Check if movie details should be included
+if (queryParams.movie === 'true') {
+    try {
+        const movieCommandOutput = await ddbDocClient.send(
+            new GetCommand({
+                TableName: process.env.TABLE_NAME,
+                Key: { id: movieId },
+            })
+        );
+            
+        if (movieCommandOutput.Item) {
+            response.movie = {
+                title: movieCommandOutput.Item.title,
+                genre_ids: movieCommandOutput.Item.genre_ids,
+                overview: movieCommandOutput.Item.overview,
+            };
+        }
+    } catch (movieError) {
+        console.log('Error fetching movie details:', movieError);
+        // Continue without movie details if fetch fails
+    }
+}
     return {
       statusCode: 200,
       headers: {
